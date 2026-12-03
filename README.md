@@ -1,5 +1,3 @@
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
-
 <div style="display: flex; align-items: center; justify-content: center; gap: 20px;">
 
   <img src="https://upload.wikimedia.org/wikipedia/commons/8/84/Spotify_icon.svg"
