@@ -1,8 +1,8 @@
- Beyond the Streams: Exploring Explicit Content and Artist Popularity on Spotify
+Studying Spotify Streams: Exploring Explicit Content and Artist Popularity on Spotify
 
 A Data Science Project for DSC 80 at UC San Diego
 
-**By: [Your Name]**
+**By: Mia Jin**
 
 ## Introduction
 
