@@ -60,6 +60,7 @@ By seeking an answer to my research question, I hope to gain a better understand
 
 ## Data Cleaning and Exploratory Data Analysis
 
+### Cleaning
 To make my analysis of the datasets more efficient and to ensure that the data was appropriate for answering my research question, I conducted the following data cleaning steps.
 
 1. **Filter the music tracks dataset to include five selected genres.**
@@ -126,30 +127,72 @@ To make my analysis of the datasets more efficient and to ensure that the data w
 | Vaseegara | Bombay Jayashri | classical | 68 | False | 55.0 | Less Popular |
 | Zara Zara - LoFi Chill | Bombay Jayashri | classical | 59 | False | 55.0 | Less Popular |
 
-There are 1002 missing(null) values in the 'tempo' column and 69 missing values in each artist-related columns.
+There are 1002 missing(null) values in the `tempo` column and 69 missing values in each artist-related columns.
 
 ### Univariate Analysis
 
-For my first univariate analysis, I examined the distribution of track popularity. There is a large concentration of tracks with popularity scores near zero. There is also another concentration of tracks with popularity scores between approximately 70. This graph shows that track popularity is not evenly distributed across the dataset. 
+For this analysis, I examined the distribution of track popularity. As the plot shows, there is a large concentration of tracks with popularity scores near zero. There is also another concentration of tracks with popularity scores between approximately 70. This graph shows that track popularity is not evenly distributed across the dataset. 
 
 <iframe src="assets/track_popularity.html" width="100%" height="500" frameborder="0"></iframe>
 
-For my second univariate analysis, I examined the distribution of artist popularity across track observations. The distribution is left-skewed, with a high concentration of tracks associated with artists whose popularity scores are around 75. The vertical line represents the median artist popularity score of 62.
-
-Although I used the median to distinguish between more-popular and less-popular artists, the number of tracks associated with each group is not evenly distributed. This is because some artists are associated with multiple tracks in the dataset.
+I also examined the distribution of artist popularity across track observations. The distribution is left-skewed, with a high concentration of tracks associated with artists whose popularity scores are around 75. The vertical line represents the median artist popularity score of 62.
 
 <iframe src="assets/artist_popularity.html" width="100%" height="500" frameborder="0"></iframe>
 
 ### Bivariate Analysis
 
+For my bivariate analysis, I examined the distribution of track popularity between explicit and non-explicit tracks. The box-plot shows that non-explicit tracks have a considerably higher median popularity score of 32 compared to the median popularity score of 7.5 for explicit tracks. However, both groups have a wide range of popularity scores.
+
+<iframe src="assets/explicit_popularity.html" width="100%" height="500" frameborder="0"></iframe>
+
 ### Interesting Aggregates
 
+
+For this section, I investigated the relationship between explicit content and track popularity across the two artist popularity groups. I used the table to calculate the average track popularity of explicit and non-explicit tracks for both more-popular and less-popular artists. Additionally, I calculated the difference between the average popularity scores of explicit and non-explicit tracks within each group.
+
+| Artist Popularity Group | Non-Explicit | Explicit | Difference (Explicit - Non-Explicit) |
+| --- | ---: | ---: | ---: |
+| Less Popular | 43.05 | 51.95 | 8.91 |
+| More Popular | 28.07 | 29.22 | 1.16 |
+
+I learned that explicit tracks have an average popularity score approximately 8.91 points higher than non-explicit tracks for less-popular artists, while explicit tracks have an average popularity score approximately 1.16 points higher than non-explicit tracks for more-popular artists.
+
 ## Assessment of Missingness
+After cleaning and merging the two datasets, I identified six columns containing missing values, so I decided to assess the missingness on the dataframe.
 
 ### NMAR Analysis
+I believe that the missingness of the `tempo` column is NMAR because there are tracks that have inconsistent tempos and rhythms. The inconsistency could make it impossible for Spotify to analyze. Some songs switch up the tempo multiple times during the song, and Spotify couldn't identify the tempo value.
 
 ### Missingness Dependency
+To test missingness dependency, I will focus on the missingness of `tempo` and `artist_popularity` in my data.
+
+**Null Hypothesis:** The distribution of track genres is the same for tracks with missing and non-missing tempo values
+
+
+**Alternative Hypothesis:** The distribution of track genres is different for tracks with missing and non-missing tempo values
+
+**Test Statistic:** Total Variation Distance (TVD) between the distributions of the track genre. 
+
+**Significance Level:** 0.05
+
 
 ## Hypothesis Testing
 
+For my exploratory data analysis, I learned that explicit tracks do have a higher average popularity score than non-explicit tracks within both artist popularity groups. But, the difference in average track popularity is greater for less-popular artists. 
+
+**Null Hypothesis:** The difference in average track popularity between explicit and non-explicit track is same for more-popular and less-popular artists
+
+**Alternative Hypothesis:** The difference in average track popularity between explicit and non-explicit track is different for more-popular and less-popular artists
+
+**Test Statistic:** The absolute difference between explicit and non-explicit mean track popularity gaps of two artist popularity groups
+
+**Significance Level:** 0.05
+
+I performed a permutation test 1000 times in order to generate an empirical distribution of the test statistic under the null hypothesis. The observed test statistic was 7.7529.
+
+The p-value I got was 0.0579, so with a standard significance level of 0.05, I fail to reject the null hypothesis as the results are not statistically significant.  
+<iframe src="assets/hypothesis_testing.html" width="100%" height="500" frameborder="0"></iframe>
+
 ## Framing a Prediction Problem
+
+
