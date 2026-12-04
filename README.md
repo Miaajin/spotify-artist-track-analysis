@@ -130,6 +130,16 @@ There are 1002 missing(null) values in the 'tempo' column and 69 missing values 
 
 ### Univariate Analysis
 
+For my first univariate analysis, I examined the distribution of track popularity. There is a large concentration of tracks with popularity scores near zero. There is also another concentration of tracks with popularity scores between approximately 70. This graph shows that track popularity is not evenly distributed across the dataset. 
+
+<iframe src="assets/track_popularity.html" width="100%" height="500" frameborder="0"></iframe>
+
+For my second univariate analysis, I examined the distribution of artist popularity across track observations. The distribution is left-skewed, with a high concentration of tracks associated with artists whose popularity scores are around 75. The vertical line represents the median artist popularity score of 62.
+
+Although I used the median to distinguish between more-popular and less-popular artists, the number of tracks associated with each group is not evenly distributed. This is because some artists are associated with multiple tracks in the dataset.
+
+<iframe src="assets/artist_popularity.html" width="100%" height="500" frameborder="0"></iframe>
+
 ### Bivariate Analysis
 
 ### Interesting Aggregates
