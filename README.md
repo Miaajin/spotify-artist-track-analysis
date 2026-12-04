@@ -6,7 +6,7 @@ Studying Spotify Streams: Exploring Explicit Content and Artist Popularity on Sp
 This data science project, conducted at UC San Diego for DSC 80, focuses on exploring the relationship between explicit content and track popularity, and whether this relationship differs between more-popular and less-popular artists on Spotify.
 
 ## Introduction
-Music has become an integral part of many people's everyday lives. According to ifpi.org, an average individual spend 20.7 hours listening to music weekly. As someone who frequently listens to music on Spotify, I have always found it interesting to see which songs and artists become popular, especially with the annual release of Spotify Wrapped. This sparked my curiosity about what characteristics may contribute to a track's popularity. In particular, I wanted to investigate whether explicit content has a different association with track popularity depending on how popular an artist is.
+Music has become an integral part of many people's everyday lives. According to [ifpi.org](https://www.ifpi.org/ifpis-global-study-finds-were-listening-to-more-music-in-more-ways-than-ever/), an average individual spend 20.7 hours listening to music weekly. As someone who frequently listens to music on Spotify, I have always found it interesting to see which songs and artists become popular, especially with the annual release of Spotify Wrapped. This sparked my curiosity about what characteristics may contribute to a track's popularity. In particular, I wanted to investigate whether explicit content has a different association with track popularity depending on how popular an artist is.
 
 **Research Question: Does the difference in average track popularity between explicit and non-explicit songs vary between more-popular and less-popular artists on Spotify?**
 
@@ -69,7 +69,7 @@ To make my analysis of the datasets more efficient and to ensure that the data w
 
 2. **Remove duplicate track IDs.**
 
-   There were duplicate track IDs because they were recorded under multiple genres. I removed 201 duplicate observations and retained the first occurrence of each track ID to prevent the same track from being counted multiple times. This data cleaning step will cause tracks associated with multiple genres are represented by only one genre in my analysis.
+   There were duplicate track IDs because they were recorded under multiple genres. I removed 201 duplicate observations and retained the first occurrence of each track ID to prevent the same track from being counted multiple times. Tracks associated with multiple genres are only going to be represented by one genre.
 
 3. **Remove the unnecessary index column.**
 
@@ -131,7 +131,7 @@ There are 1002 missing(null) values in the `tempo` column and 69 missing values 
 
 ### Univariate Analysis
 
-For this analysis, I examined the distribution of track popularity. As the plot shows, there is a large concentration of tracks with popularity scores near zero. There is also another concentration of tracks with popularity scores between approximately 70. This graph shows that track popularity is not evenly distributed across the dataset. 
+For this analysis, I examined the distribution of track popularity. As the plot shows, there is a large concentration of tracks with popularity scores near zero. There is also another concentration of tracks with popularity scores around 70. This graph shows that track popularity is not evenly distributed across the dataset. 
 
 <iframe src="assets/track_popularity.html" width="100%" height="500" frameborder="0"></iframe>
 
@@ -188,9 +188,12 @@ For my exploratory data analysis, I learned that explicit tracks do have a highe
 
 **Significance Level:** 0.05
 
-I performed a permutation test 1000 times in order to generate an empirical distribution of the test statistic under the null hypothesis. The observed test statistic was 7.7529.
+I chose the absolute difference because I want to measure the magnitude of difference regardless of which group has larger popularity gap. 
 
-The p-value I got was 0.0579, so with a standard significance level of 0.05, I fail to reject the null hypothesis as the results are not statistically significant.  
+I fitted a linear regression model. I performed a permutation test 1000 times in order to generate an empirical distribution of the test statistic under the null hypothesis. The observed test statistic was 7.7529.
+
+The p-value I got was 0.0579, so with a standard significance level of 0.05, I fail to reject the null hypothesis as the results are not statistically significant. I cannot conclude that the difference in average track popularity between explicit and non-explicit tracks depends on the artist's popularity group. 
+
 <iframe src="assets/hypothesis_testing.html" width="100%" height="500" frameborder="0"></iframe>
 
 ## Framing a Prediction Problem
@@ -209,7 +212,7 @@ My baseline model has 1 nominal feature, 1 quantitative feature, and 0 ordinal f
 
 I used OneHotEncoder to encode the Boolean values in explicit into numerical values. The training set had a RMSE of 29.76 and testing set had a RMSE of 30.95. 
 
-I do not consider my baseline model to be good because considering that the popularity ranges from 0 to 100, 30.95 is almost at half of popularity range. The reason for this could be that only explicit content and energy cannot capture the full variety of characteristics that impact track's popularity. With more data, the model can predict better.
+I do not consider my baseline model to be good because considering that the popularity ranges from 0 to 100, 30.95 is almost at one third of popularity range. The reason for this could be that only explicit content and energy cannot capture the full variety of characteristics that impact track's popularity. With more data, the model can predict better.
 
 ## Final Model
 
@@ -217,13 +220,11 @@ For the final model I incorporated these features: explicit, energy, num_artists
 
 num_artists represents the number of artists that contributed to that track. I separated individual artist names in the artists column and counted the number of artists listed for each track. I chose this feature because collaborations between artists may allow the track to be exposed to larger audience with greater fan base. 
 
-upbeat_score is danceability multiplied by valence to identify if a track is danceable and have positive vibe for social settings such as a restaurant. 
+upbeat_score was created by multiplying danceability by valence to identify tracks that are both danceable and positive. Positive songs could be appealing to play in social settings, increasing exposure and number of plays. 
 
 For the final model, I used a Random Forest Regressor. As the relationship between a track's musical characteristics and popularity may not always be linear, a random forest regressor will allow the model to capture more complex relationships. 
 
-I conducted GridSearchCV with 5 fold cross validation to tune the hyperparameters of max_depth and n_estimators of the RandomForestClassifier. The best combination of hyperparameters is 15 for max_depth and 200 for n_estimators.
-
-The best combination of hyperparameters resulted in a cross-validation RMSE of 25.96. 
+I conducted GridSearchCV with 5 fold cross validation to tune the hyperparameters of max_depth and n_estimators of the RandomForestRegressor. The best combination of hyperparameters is 15 for max_depth and 200 for n_estimators. For max_depth, I tested values of 5, 10, 14, and None. For n_estimators, I tested 50, 100, and 200. The best combination of hyperparameters resulted in a cross-validation RMSE of 25.96. 
 
 My final model had a testing RMSE of 26.87 compared to the baseline model RMSE of 30.95. 
 
@@ -232,7 +233,7 @@ My final model had a testing RMSE of 26.87 compared to the baseline model RMSE o
 My fairness analysis is more-popular vs. less-popular artists. I decided on these groups as it was an inspiration from my original research question.  I separated the artists into 2 groups using median(62) as it's threshold. 
 
 X(less-popular artists): artists with popularity score below 62
-Y(more-popular artists): artists with popularity score above 62
+Y(more-popular artists): artists with popularity score of 62 or higher
 
 My evaluation metric is RMSE. 
 
@@ -243,8 +244,7 @@ My evaluation metric is RMSE.
 **Test Statistic:** The absolute difference in RMSE between more and less popular artist groups.
 
 **Significance Level:** 0.05
-
-The observed test statistic was 4.6585. I performed 1000 permutations to generate an empirical distribution of the test statistic under the null. 
+I calculated an RMSE of 23.14 for less popular artists and 27.80 for more-popular artists. The observed test statistic was 4.6585. I performed 1000 permutations to generate an empirical distribution of the test statistic under the null. 
 
 The P-value was 0.002. Since the p-value is less than 0.05, we reject the null hypothesis that our model is fair. There is statistical evidence that the model performs differently between more-popular and less-popular groups. The model shows that it produces larger prediction errors for tracks by more-popular artists.
 
