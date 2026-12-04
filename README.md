@@ -194,5 +194,58 @@ The p-value I got was 0.0579, so with a standard significance level of 0.05, I f
 <iframe src="assets/hypothesis_testing.html" width="100%" height="500" frameborder="0"></iframe>
 
 ## Framing a Prediction Problem
+I plan to predict the popularity of a track on Spotify, which is a regression problem as track popularity is a numerical value. 
 
+I chose popularity as my response variable because through exploratory analysis, I got to learn about the differences track popularity based on track characteristic, so I thought I would be able to predict the popularity through musical characteristics. 
 
+For evaluation, I will use the Root Mean Squared Error(RMSE). I chose RMSE over Mean Absolute Error because track popularity has a wide range and I want to minimize large inconsistency between predicted and actual scores. 
+
+The information we have prior making prediction are track data. I wouldn't have access to artist popularity or follower data. 
+
+## Baseline Model
+For my baseline model, I utilized a Linear Regression model and split my data into 75% training and 25% testing set. I selected explicit(Nominal) and energy(Quantitative) as my features. Explicit indicates if a track contains explicit content. Energy is the intensity of a track on a scale of 0 to 1. 
+
+My baseline model has 1 nominal feature, 1 quantitative feature, and 0 ordinal features. 
+
+I used OneHotEncoder to encode the Boolean values in explicit into numerical values. The training set had a RMSE of 29.76 and testing set had a RMSE of 30.95. 
+
+I do not consider my baseline model to be good because considering that the popularity ranges from 0 to 100, 30.95 is almost at half of popularity range. The reason for this could be that only explicit content and energy cannot capture the full variety of characteristics that impact track's popularity. With more data, the model can predict better.
+
+## Final Model
+
+For the final model I incorporated these features: explicit, energy, num_artists, and upbeat_score. 
+
+num_artists represents the number of artists that contributed to that track. I separated individual artist names in the artists column and counted the number of artists listed for each track. I chose this feature because collaborations between artists may allow the track to be exposed to larger audience with greater fan base. 
+
+upbeat_score is danceability multiplied by valence to identify if a track is danceable and have positive vibe for social settings such as a restaurant. 
+
+For the final model, I used a Random Forest Regressor. As the relationship between a track's musical characteristics and popularity may not always be linear, a random forest regressor will allow the model to capture more complex relationships. 
+
+I conducted GridSearchCV with 5 fold cross validation to tune the hyperparameters of max_depth and n_estimators of the RandomForestClassifier. The best combination of hyperparameters is 15 for max_depth and 200 for n_estimators.
+
+The best combination of hyperparameters resulted in a cross-validation RMSE of 25.96. 
+
+My final model had a testing RMSE of 26.87 compared to the baseline model RMSE of 30.95. 
+
+## Fairness Analysis
+
+My fairness analysis is more-popular vs. less-popular artists. I decided on these groups as it was an inspiration from my original research question.  I separated the artists into 2 groups using median(62) as it's threshold. 
+
+X(less-popular artists): artists with popularity score below 62
+Y(more-popular artists): artists with popularity score above 62
+
+My evaluation metric is RMSE. 
+
+**Null Hypothesis:** My model is fair. The RMSE for tracks for more and less popular artists is roughly the same, and any differences are due to random chance.
+
+**Alternative Hypothesis:** My model is unfair. It's RMSE for tracks for more and less popular artists is different. 
+
+**Test Statistic:** The absolute difference in RMSE between more and less popular artist groups.
+
+**Significance Level:** 0.05
+
+The observed test statistic was 4.6585. I performed 1000 permutations to generate an empirical distribution of the test statistic under the null. 
+
+The P-value was 0.002. Since the p-value is less than 0.05, we reject the null hypothesis that our model is fair. There is statistical evidence that the model performs differently between more-popular and less-popular groups. The model shows that it produces larger prediction errors for tracks by more-popular artists.
+
+<iframe src="assets/fairness_analysis.html" width="100%" height="500" frameborder="0"></iframe>
