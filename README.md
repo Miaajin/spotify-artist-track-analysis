@@ -60,7 +60,73 @@ By seeking an answer to my research question, I hope to gain a better understand
 
 ## Data Cleaning and Exploratory Data Analysis
 
-### Data Cleaning
+To make my analysis of the datasets more efficient and to ensure that the data was appropriate for answering my research question, I conducted the following data cleaning steps.
+
+1. **Filter the music tracks dataset to include five selected genres.**
+
+   I filtered the tracks dataset to only include specific genre: pop, hip-hop, rock, classical, and electronic. After filtering, I was left with 5,000 observations.
+
+2. **Remove duplicate track IDs.**
+
+   There were duplicate track IDs because they were recorded under multiple genres. I removed 201 duplicate observations and retained the first occurrence of each track ID to prevent the same track from being counted multiple times. This data cleaning step will cause tracks associated with multiple genres are represented by only one genre in my analysis.
+
+3. **Remove the unnecessary index column.**
+
+   I removed the `Unnamed: 0` column because it was an exported index from the original dataset and did not contain any meaningful information about the tracks.
+
+4. **Create the `primary_artist` column.**
+
+   Track dataset had certain tracks with multiple artists separated by a semicolon in the `artists` column. I separated the artist names and extracted the first named artist to represent the primary artist of each track. I also removed any leading or trailing whitespace from the artist names to make the merging process more consistent.
+
+5. **Rename columns in the artists dataset.**
+
+   I specified the columns in the artists dataset to distinguish artist and track information.  Both datasets contained a column named `popularity`.
+
+   | Original Column | Renamed Column |
+   | --- | --- |
+   | `id` | `artist_id` |
+   | `name` | `primary_artist` |
+   | `popularity` | `artist_popularity` |
+   | `followers` | `artist_followers` |
+   | `genres` | `artist_genres` |
+
+6. **Remove missing and duplicate artist names.**
+
+   I removed records with missing artist names because they can't be matched with the tracks dataset. For artists with identical names, I kept the record with the highest number of followers. Removing duplicate name made merging more convenient, but this data cleaning method can cause incorrect matches to artists and tracks. 
+
+7. **Left merge the music tracks and artists datasets on `primary_artist`.**
+
+   I performed a left merge to associate each track with its corresponding artist information while retaining all observations from the filtered music tracks dataset. Of the 4,799 track observations, 4,730 were successfully matched with artist information, while 69 remained unmatched. I kept the unmatched observations.
+
+8. **Create the `artist_popularity_group` column.**
+
+   To distinguish between more-popular and less-popular artists, I calculated the median artist popularity score across unique matched artists. I calculated the median using artists to prevent artists with multiple tracks from having a greater influence on the threshold for grouping.
+
+   The median artist popularity score was 62. Artists with a popularity score below 62 were categorized as Less-Popular, while artists with a popularity score of 62 or higher were categorized as More-Popular.
+
+   | Artist Popularity Group | Popularity Score | Number of Tracks |
+   | --- | --- | ---: |
+   | Less Popular | Below 62 | 1,052 |
+   | More Popular | 62 or higher | 3,678 |
+   | Unmatched | Missing | 69 |
+   | Total | | 4,799 |
+
+   This column allows comparison of the relationship between explicit content and track popularity across the two artist popularity groups, which directly addresses my research question.
+
+### Result
+  My cleaned DataFrame has 4,799 rows and 27 columns. Since the merged DataFrame contains a large number of columns, I filtered out to keep only data relevant to my research.
+
+  This is the first five rows of my cleaned DataFrame. 
+
+| track_name | primary_artist | track_genre | popularity | explicit | artist_popularity | artist_popularity_group |
+| --- | --- | --- | ---: | --- | ---: | --- |
+| Zara Zara | Bombay Jayashri | classical | 58 | False | 55.0 | Less Popular |
+| Kajra Re | Shankar | classical | 59 | False | 45.0 | Less Popular |
+| Zara Zara - Lofi | Bombay Jayashri | classical | 54 | False | 55.0 | Less Popular |
+| Vaseegara | Bombay Jayashri | classical | 68 | False | 55.0 | Less Popular |
+| Zara Zara - LoFi Chill | Bombay Jayashri | classical | 59 | False | 55.0 | Less Popular |
+
+There are 1002 missing(null) values in the 'tempo' column and 69 missing values in each artist-related columns.
 
 ### Univariate Analysis
 
