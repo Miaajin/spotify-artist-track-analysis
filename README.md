@@ -158,7 +158,15 @@ For this section, I investigated the relationship between explicit content and t
 I learned that explicit tracks have an average popularity score approximately 8.91 points higher than non-explicit tracks for less-popular artists, while explicit tracks have an average popularity score approximately 1.16 points higher than non-explicit tracks for more-popular artists.
 
 ## Assessment of Missingness
-After cleaning and merging the two datasets, I identified six columns containing missing values, so I decided to assess the missingness on the dataframe.
+After cleaning and merging the two datasets, I identified six columns containing missing values.
+| Column | Missing Values |
+| --- | ---: | 
+| tempo | 1002 |
+| artist_id | 69 |
+| artist_popularity | 69 |
+| artist_followers | 69 |
+| artist_genres | 69 |
+| artist_popularity_group | 69 |
 
 ### NMAR Analysis
 I believe that the missingness of the `tempo` column is NMAR because there are tracks that have inconsistent tempos and rhythms. The inconsistency could make it impossible for Spotify to analyze. Some songs switch up the tempo multiple times during the song, and Spotify couldn't identify the tempo value.
@@ -233,6 +241,7 @@ My final model had a testing RMSE of 26.87 compared to the baseline model RMSE o
 My fairness analysis is more-popular vs. less-popular artists. I decided on these groups as it was an inspiration from my original research question.  I separated the artists into 2 groups using median(62) as it's threshold. 
 
 X(less-popular artists): artists with popularity score below 62
+
 Y(more-popular artists): artists with popularity score of 62 or higher
 
 My evaluation metric is RMSE. 
