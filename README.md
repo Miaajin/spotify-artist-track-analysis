@@ -172,7 +172,7 @@ After cleaning and merging the two datasets, I identified six columns containing
 I believe that the missingness of the `tempo` column is NMAR because there are tracks that have inconsistent tempos and rhythms. The inconsistency could make it impossible for Spotify to analyze. Some songs switch up the tempo multiple times during the song, and Spotify couldn't identify the tempo value. The missingness of the artist-related columns could b NMAR as well as less-popular artists may not have enough data to fill out the dataset. 
 
 ### Missingness Dependency
-To test missingness dependency, I will focus on the missingness of `tempo` and `artist_popularity` in my data. All 5 artist-related columns have equal missing pattern, I will use `artist_popularity` to represent the missingness of columns.
+To test missingness dependency, I focused on the missingness of `tempo` and `artist_popularity` in my data. All 5 artist-related columns have equal missingness pattern, I used `artist_popularity` to represent the missingness of columns.
 
 ### Tempo and Track Genre
 **Null Hypothesis:** The distribution of track genres is the same for tracks with missing and non-missing tempo values
@@ -191,18 +191,32 @@ I performed 1,000 permutations by shuffling the missingness of `tempo` and calcu
 The observed TVD was 0.1541, and the resulting p-value was 0.0010. Since the p-value is less than my significance level of 0.05, I reject the null hypothesis. There is sufficient evidence to suggest that the missingness of `tempo` depends on `track_genre`.
 
 ### Tempo and Track Popularity
-**Null Hypothesis:** The distribution of track popularity is the same for tracks with missing and non-missing tempo values
+**Null Hypothesis:** The distribution of track popularity is the same for tracks with missing and non-missing tempo values.
 
 
 **Alternative Hypothesis:** The distribution of track popularity is different for tracks with missing and non-missing tempo values
 
-**Test Statistic:** Total Variation Distance (TVD) between the distributions of the track genre. 
+**Test Statistic:** The absolute difference in mean track popularity between tracks with missing and non-missing tempo values.
+
+**Significance Level:** 0.05
+
+I performed 1,000 permutations by shuffling the missingness of `tempo` and calculating the absolute difference in mean track popularity for each permutation.
+
+The observed test statistic was 4.2633, and the resulting p-value was 0.0020. Since the p-value is less than my significance level of 0.05, I reject the null hypothesis. There is sufficient evidence to suggest that the missingness of `tempo` depends on `popularity`.
+
+### Tempo and Musical Mode
+
+**Null Hypothesis:** The distribution of musical mode is the same for tracks with missing and non-missing tempo values.
+
+**Alternative Hypothesis:** The distribution of musical mode is different for tracks with missing and non-missing tempo values.
+
+**Test Statistic:** Total Variation Distance (TVD) between the two distributions of musical mode.
 
 **Significance Level:** 0.05
 
 I performed 1,000 permutations by shuffling the missingness of `tempo` and calculating the TVD between the two distributions for each permutation.
 
-TVD was 0.0179, and the resulting p-value was 0.2977. As the p-value is greater than my significance level of 0.05, I fail to reject the null hypothesis. There is insufficient evidence to suggest that the missingness of `tempo` depends on `mode`.
+The observed TVD was 0.0179, and the resulting p-value was 0.2977. Since the p-value is greater than my significance level of 0.05, I fail to reject the null hypothesis. There is insufficient evidence to suggest that the missingness of `tempo` depends on `mode`.
 
 #### Missingness of Artist-Related Columns
 
@@ -233,7 +247,7 @@ For my exploratory data analysis, I learned that explicit tracks do have a highe
 
 I chose the absolute difference because I want to measure the magnitude of difference regardless of which group has larger popularity gap. 
 
-I fitted a linear regression model. I performed a permutation test 1000 times in order to generate an empirical distribution of the test statistic under the null hypothesis. The observed test statistic was 7.7529.
+I fitted a linear regression model that accounted for explicit content and artist popularity group seperately without including an interaction between the two variables. I performed a permutation test 1000 times in order to generate an empirical distribution of the test statistic under the null hypothesis. The observed test statistic was 7.7529.
 
 The p-value I got was 0.0579, so with a standard significance level of 0.05, I fail to reject the null hypothesis as the results are not statistically significant. I cannot conclude that the difference in average track popularity between explicit and non-explicit tracks depends on the artist's popularity group. 
 
@@ -246,7 +260,7 @@ I chose popularity as my response variable because through exploratory analysis,
 
 For evaluation, I will use the Root Mean Squared Error(RMSE). I chose RMSE over Mean Absolute Error because track popularity has a wide range and I want to minimize large inconsistency between predicted and actual scores. 
 
-The information we have prior making prediction are track data. I wouldn't have access to artist popularity or follower data. 
+My time of prediction will be before a track is released, after the track has been recorded. The information we have prior making prediction are all the track data. I wouldn't have access to artist popularity or follower data. 
 
 ## Baseline Model
 For my baseline model, I utilized a Linear Regression model and split my data into 75% training and 25% testing set. I selected explicit(Nominal) and energy(Quantitative) as my features. Explicit indicates if a track contains explicit content. Energy is the intensity of a track on a scale of 0 to 1. 
@@ -267,7 +281,7 @@ upbeat_score was created by multiplying danceability by valence to identify trac
 
 For the final model, I used a Random Forest Regressor. As the relationship between a track's musical characteristics and popularity may not always be linear, a random forest regressor will allow the model to capture more complex relationships. 
 
-I conducted GridSearchCV with 5 fold cross validation to tune the hyperparameters of max_depth and n_estimators of the RandomForestRegressor. The best combination of hyperparameters is 15 for max_depth and 200 for n_estimators. For max_depth, I tested values of 5, 10, 14, and None. For n_estimators, I tested 50, 100, and 200. The best combination of hyperparameters resulted in a cross-validation RMSE of 25.96. 
+I conducted GridSearchCV with 5 fold cross validation to tune the hyperparameters of max_depth and n_estimators of the RandomForestRegressor. The best combination of hyperparameters is 15 for max_depth and 200 for n_estimators. For max_depth, I tested values of 5, 10, 15, and None. For n_estimators, I tested 50, 100, and 200. The best combination of hyperparameters resulted in a cross-validation RMSE of 25.96. 
 
 My final model had a testing RMSE of 26.87 compared to the baseline model RMSE of 30.95. 
 
