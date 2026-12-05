@@ -159,7 +159,7 @@ I learned that explicit tracks have an average popularity score approximately 8.
 
 ## Assessment of Missingness
 After cleaning and merging the two datasets, I identified six columns containing missing values.
-| Column | Missing Values |
+| Column | Missing Values | 
 | --- | ---: | 
 | tempo | 1002 |
 | artist_id | 69 |
@@ -169,11 +169,12 @@ After cleaning and merging the two datasets, I identified six columns containing
 | artist_popularity_group | 69 |
 
 ### NMAR Analysis
-I believe that the missingness of the `tempo` column is NMAR because there are tracks that have inconsistent tempos and rhythms. The inconsistency could make it impossible for Spotify to analyze. Some songs switch up the tempo multiple times during the song, and Spotify couldn't identify the tempo value.
+I believe that the missingness of the `tempo` column is NMAR because there are tracks that have inconsistent tempos and rhythms. The inconsistency could make it impossible for Spotify to analyze. Some songs switch up the tempo multiple times during the song, and Spotify couldn't identify the tempo value. The missingness of the artist-related columns could b NMAR as well as less-popular artists may not have enough data to fill out the dataset. 
 
 ### Missingness Dependency
-To test missingness dependency, I will focus on the missingness of `tempo` and `artist_popularity` in my data.
+To test missingness dependency, I will focus on the missingness of `tempo` and `artist_popularity` in my data. All 5 artist-related columns have equal missing pattern, I will use `artist_popularity` to represent the missingness of columns.
 
+### Tempo and Track Genre
 **Null Hypothesis:** The distribution of track genres is the same for tracks with missing and non-missing tempo values
 
 
@@ -183,6 +184,40 @@ To test missingness dependency, I will focus on the missingness of `tempo` and `
 
 **Significance Level:** 0.05
 
+<iframe src="assets/genre_missingness.html" width="100%" height="500" frameborder="0"></iframe>
+
+I performed 1,000 permutations by shuffling the missingness of `tempo` and calculated the TVD to generate an empirical distribution of the test statistic under the null hypothesis.
+
+The observed TVD was 0.1541, and the resulting p-value was 0.0010. Since the p-value is less than my significance level of 0.05, I reject the null hypothesis. There is sufficient evidence to suggest that the missingness of `tempo` depends on `track_genre`.
+
+### Tempo and Track Popularity
+**Null Hypothesis:** The distribution of track popularity is the same for tracks with missing and non-missing tempo values
+
+
+**Alternative Hypothesis:** The distribution of track popularity is different for tracks with missing and non-missing tempo values
+
+**Test Statistic:** Total Variation Distance (TVD) between the distributions of the track genre. 
+
+**Significance Level:** 0.05
+
+I performed 1,000 permutations by shuffling the missingness of `tempo` and calculating the TVD between the two distributions for each permutation.
+
+TVD was 0.0179, and the resulting p-value was 0.2977. As the p-value is greater than my significance level of 0.05, I fail to reject the null hypothesis. There is insufficient evidence to suggest that the missingness of `tempo` depends on `mode`.
+
+#### Missingness of Artist-Related Columns
+
+I conducted two additional permutation tests to determine whether the missingness of `artist_popularity` depends on track genre and track popularity. I used the same permutation procedures and significance level of 0.05 as my previous tests.
+
+| Tested Column | Test Statistic | Observed Statistic | P-value |
+| --- | --- | ---: | ---: |
+| Track Genre | TVD | 0.3361 | 0.0010 |
+| Track Popularity | Absolute Difference in Means | 16.7718 | 0.0010 |
+
+Both p-values are less than 0.05, therefore I reject the null hypothesis of independence for both tests. There is sufficient evidence to suggest that the missingness of the artist-related columns depends on track genre and track popularity.
+
+### Conclusion of Missingness Analysis
+
+Based on my permutation test results, I believe that MAR is a plausible missingness mechanism for `tempo` and the artist-related columns because their missingness was found to depend on other observed variables in the dataset.
 
 ## Hypothesis Testing
 
